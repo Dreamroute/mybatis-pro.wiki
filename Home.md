@@ -245,8 +245,10 @@ mybatis.pro.mark-column=state
 mybatis.pro.mark-delete=0
 mybatis.pro.mark-exist=1
 ```
-`selectById` => `select * from xxx where id = #{id} AND state = 1`
-`selectAll` => `select * from xxx where state = 1`
+```
+selectById` => `select * from xxx where id = #{id} AND state = 1
+selectAll` => `select * from xxx where state = 1
+```
 
 ## Adaptor
 
