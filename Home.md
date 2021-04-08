@@ -230,14 +230,24 @@ select '全部列' from user where userName = #{userName}
 		}
 
 	  ```
-- 逻辑删除说明：
+- 逻辑删除说明（备份方案）：
 	- 通用Service内包含了删除方法，对于删除方法，我们有两种方式处理，一种是直接物理删除，一种是逻辑删除；
 	- 私认为逻辑删除可能要稳当一些，出了问题好排查一点；
 	- 于是对于框架的删除方法，我们做了两类，一类是物理删除，一类是逻辑删除，```delete()```为逻辑删除，```deleteDanger()```是物理删除
 	- 对于逻辑删除的处理，有2种方案，一种是记录有一个字段是状态字段，对于删除的记录进行update操作，修改状态字段，把状态改为“删除”状态，另一种是删除的时候进行物理删除，然后把此数据移动到其他地方进行存储，由于前者仅仅是修改状态，有时候会破坏唯一索引（数据一直存在），加之任何查询都得带上类似state != 1这种状态行为，而后者就不存在这个问题，所以这里使用后者
 	- 这里的做法是：将所有删除的数据都放在同一个表里面，于是需要在数据库创建一张备份表用于存放被删除的数据，表名默认是：backup_table，也可以在application.yml里面通过属性指定：mybatis.pro.backup-table=xxx，当然如果你不使用此方案的逻辑删除，也可以不创建此表，在业务系统中不调用```delete()```方法即可而调用```deleteDanger```即可；
         - 关于将整个库的删除数据都放在同一个表是否合适：微服务时代，每个库的表并不多，另外对于绝大多数据业务系统删除操作都不是很频繁的发生。所以基本上是合适的。
-		
+- 逻辑删除（使用update代替delete方案）：
+  - 虽然上述方案更可取，但是部分业务系统对于删除很敏感，业务方由于误操作需要频繁的让开发人员恢复数据，这就导致了使用update方式更为合理。目前框架是兼容此方案的，使用`mybatis.pro.delete-use-update = true`开启此功能，默认就是该方案，使用`mybatis.pro.mark-column`来标记逻辑删除列的列名，使用`mybatis.pro.mark-delete`的值表示逻辑删除状态值，使用`mybatis.pro.mark-exist`的值表示正常数据（也就是未被删除数据），那么，对于基础方法`selectById`,`selectByIds`, `selectAll`和`findBy`开头的方法的sql结尾都会加上类似`xxx = 1`的条件。比如：
+```
+mybatis.pro.delete-use-update=true
+mybatis.pro.mark-column=state
+mybatis.pro.mark-delete=0
+mybatis.pro.mark-exist=1
+```
+`selectById` => `select * from xxx where id = #{id} AND state = 1`
+`selectAll` => `select * from xxx where state = 1`
+
 ## Adaptor
 
 - 1、请求参数：系统中大量存在根据id和id数组来进行查询的请求，于是将id和id数组进行封装，放在`com.github.dreamroute.mybatis.pro.service.adaptor.id`包内；
