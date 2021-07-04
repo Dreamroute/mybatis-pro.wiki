@@ -20,10 +20,10 @@
 ##### Spring MVC
 
 ## 内置方法
-1. 你的Mapper接口继承```com.github.dreamroute.mybatis.pro.sdk.BaseMapper```接口或者继承```com.github.dreamroute.mybatis.pro.service.Mapper```接口，二者的基础方法相同，区别是前者可享受到本框架提供的泛型Service的权利（支持逻辑删除），推荐前者，当然了如果你不需要这个能力，继承后者即可
+1. 将你的Mapper接口继承```com.github.dreamroute.mybatis.pro.sdk.BaseMapper```接口
 2. 在启动类上使用@MapperScan注解指明你的Mapper接口路径
 3. 此时你的接口就拥有了Mapper接口的所有通用方法，如下：
-4. cols为可变参数,代表列名,指定select需要查询的哪些列,不传则代表查询全部列,如果在实体属性使用了@Column别名,那么cols代表实体属性名字而不是别名, findBy方法同理
+4. cols为可变参数,代表列名,指定select需要查询的哪些列,不传则代表查询全部列，`findBy`方法也支持`String... cols`这种动态列方式
 ```
     T selectById(ID id, String... clos);                       // 根据主键id查询单个对象
     List<T> selectByIds(List<ID> ids, String... clos);         // 根据主键id集合查询多个对象
@@ -54,7 +54,7 @@ public class User {
     @Transient
     private Integer gender;
     
-    // 如果配置了mybatis的下划线转驼峰规则(mybatis.configuration.map-underscore-to-camel-case=true),那么就不需要使用@Column,会自动转换,一般来说,对于数据库列名和实体字段名不相同的可以使用@Column注解
+    // 列的别名，数据库列和Java实体的属性不一致时使用此属性
     @Column("phone_no")
     private String phoneNo;
 }
@@ -141,24 +141,24 @@ select '全部列' from user where userName = #{userName}
 
 ## 全部功能
 > 一个方法可以有多个and或者or拼接多个条件,<br>
-如：findByNameLikeOrPasswordIsNotNullAndVersion(String name, String password, Long version)<br>
-效果：where name like '%#{name}%' or password is not null and version = #{version}<br>
+> 如：findByNameLikeOrPasswordIsNotNullAndVersion(String name, String password, Long version)<br>
+> 效果：where name like '%#{name}%' or password is not null and version = #{version}<br>
 
-| 关键字        | 示例   |  效果     |
-| :--------   | :-----  | :----  |
-| and       | findByNameAndPassword(String name, String password)  |where name = #{name} and #{password}        |
-| or        | findByNameOrPassword(String name, String password)   |where name = #{name} or #{password}         |
-| count   |  countByName(String name)|select count(*) c from xx where name = #{name}|
-| exist| existByName(String name) | 查询结果大于等于1，那么返回true，否则返回false|
-| delete| deleteByName(String name)| delete from x where name = #{name}||
-| Between   | findByAgeBetween(Integer start, Integer end  )              |where age between #{start} and #{end}       |
-| LT（LessThan）| findByAgeLT(Integer age)                           |where age < #{age}                          |
-| LTE（LessThanEqual）| findByAgeLTE(Integer age)                    |where age <= #{age}                         |
-| GT（GreaterThan）| findByAgeGT(Integer age)                           |where age > #{age}                          |
-| GTE（GreaterThanEqual）| findByAgeLTE(Integer age)                    |where age >= #{age}                         |
-| IsNull|   findByNameIsNull                                           |where name is null |
-| IsNotNull|   findByNameIsNotNull                                           |where name is not null |
-| IsBlank| findByNameIsBlank |where name is null or name = '' |
+| 关键字                  | 示例                                                | 效果                                           |
+| :---------------------- | :-------------------------------------------------- | :--------------------------------------------- |
+| and                     | findByNameAndPassword(String name, String password) | where name = #{name} and #{password}           |
+| or                      | findByNameOrPassword(String name, String password)  | where name = #{name} or #{password}            |
+| count                   | countByName(String name)                            | select count(*) c from xx where name = #{name} |
+| exist                   | existByName(String name)                            | 查询结果大于等于1，那么返回true，否则返回false |
+| delete                  | deleteByName(String name)                           | delete from x where name = #{name}             |
+| Between                 | findByAgeBetween(Integer start, Integer end  )      | where age between #{start} and #{end}          |
+| LT（LessThan）          | findByAgeLT(Integer age)                            | where age < #{age}                             |
+| LTE（LessThanEqual）    | findByAgeLTE(Integer age)                           | where age <= #{age}                            |
+| GT（GreaterThan）       | findByAgeGT(Integer age)                            | where age > #{age}                             |
+| GTE（GreaterThanEqual） | findByAgeLTE(Integer age)                           | where age >= #{age}                            |
+| IsNull                  | findByNameIsNull                                    | where name is null                             |
+| IsNotNull               | findByNameIsNotNull                                 | where name is not null                         |
+| IsBlank                 | findByNameIsBlank                                   | where name is null or name = ''                |
 | IsNotBlank | findByNameIsNotBlank | where name is not null and name != ''
 | Like | findByNameAndPasswordLike(String name, String password)| where name = #{name} and password like '%#{password}%'|
 | NotLike| findByNameNotLike(String name)| where name not like '%#{name}%'|
@@ -217,19 +217,19 @@ select '全部列' from user where userName = #{userName}
 	  @RestController
 	  @RequestMapping("/user")
 	  public class UserController {
-
+	  
 			@Autowired
 			private UserService userService;
-
+	  
 			@PostMapping("/selectById")
 			public User selectById(Long id) {
 				return userService.select(id);
 			}
-
+	  
 		}
-
+	  
 	  ```
-- 逻辑删除说明（备份方案）：
+- 逻辑删除（备份方案）：
 	- 通用Service内包含了删除方法，对于删除方法，我们有两种方式处理，一种是直接物理删除，一种是逻辑删除；
 	- 私认为逻辑删除可能要稳当一些，出了问题好排查一点；
 	- 于是对于框架的删除方法，我们做了两类，一类是物理删除，一类是逻辑删除，```delete()```为逻辑删除，```deleteDanger()```是物理删除
@@ -313,4 +313,3 @@ public class User {
 - 【可选】[分页插件](https://github.com/Dreamroute/pager) 支持单表、多表关联查询
 - 【可选】[sql打印插件](https://github.com/Dreamroute/sqlprinter) 已经用实际参数替换了"?"占位符，可从控制台复制出来直接执行
 - 【可选】[乐观锁插件](https://github.com/Dreamroute/locker) 透明解决乐观锁问题
-
