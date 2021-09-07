@@ -74,7 +74,7 @@ public class User {
 
 > 2、**方法名以findBy、countBy、existBy、deleteBy、updateBy开头，属性首字母大写，多个属性使用And或者Or连接**
 
-> 3、**对于findByXxxIn和findByXxxNotIn这种传入的参数是List类型的，那么方法参数名也定义成list，否则可能会报错，比如findByNameIn(List<String> list>)，如果不清楚某些Mapper方法的参数应该如何命名，那么请参考下方【全部功能】举的例子，比如between查询的两个参数就应该使用(start, end)，而不能用其他的名字**
+> 3、**对于findByXxxIn和findByXxxNotIn这种传入的参数是List类型的，那么方法参数名也定义成list，否则可能会报错，比如findByNameIn(List&lt;String&gt; list)，如果不清楚某些Mapper方法的参数应该如何命名，那么请参考下方【全部功能】举的例子，比如between查询的两个参数就应该使用(start, end)，而不能用其他的名字**
 
 比如：
 ```
