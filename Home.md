@@ -54,7 +54,7 @@ public class User {
     private Integer gender;
     
     // 列的别名，数据库列和Java实体的属性不一致时使用此属性
-    @Column("phone_no")
+    @Column("mobile")
     private String phoneNo;
 }
 
