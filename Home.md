@@ -17,7 +17,6 @@
         <version>latest version</version>
     </dependency>
 ```
-##### Spring MVC
 
 ## 内置方法
 1. 将你的Mapper接口继承```com.github.dreamroute.mybatis.pro.sdk.BaseMapper```接口
