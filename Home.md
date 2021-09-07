@@ -23,7 +23,7 @@
 1. 将你的Mapper接口继承```com.github.dreamroute.mybatis.pro.sdk.BaseMapper```接口
 2. 在启动类上使用@MapperScan注解指明你的Mapper接口路径
 3. 此时你的接口就拥有了Mapper接口的所有通用方法，如下：
-4. cols为可变参数,代表列名,指定select需要查询的哪些列,不传则代表查询全部列，`findBy`方法也支持`String... cols`这种动态列方式
+4. 方法参数cols为可变参数,代表列名,指定select需要查询的哪些列,不传则代表查询全部列，所有的`findBy`方法也支持`String... cols`这种动态列方式，`cols`必须是方法的最后一个参数
 ```
     T selectById(ID id, String... clos);                       // 根据主键id查询单个对象
     List<T> selectByIds(List<ID> ids, String... clos);         // 根据主键id集合查询多个对象
