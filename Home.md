@@ -66,7 +66,7 @@ public class User {
 - @com.github.dreamroute.mybatis.pro.core.annotations.Column：实体属性与数据列的映射关系（可选，mybatis的mybatis.configuration.map-underscore-to-camel-case=true时会自动进行下划线转驼峰,默认是false）
 
 ## 特别说明
-** 框架内部由于使用了`findBy`,`existBy`, `deleteBy`, `updateBy`这样的关键字开头的方法规则,因此你的mapper普通查询方法不能使用这种关键字开头,会与框架冲突**
+**框架内部由于使用了`findBy`,`existBy`, `deleteBy`, `updateBy`, `countBy`这几个xxxBy开头的方法,在框架中属于是特殊方法，因此你的mapper普通查询方法不能使用这种关键字开头,会与框架冲突**
 
 
 ## 灵魂功能
