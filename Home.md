@@ -66,13 +66,13 @@ public class User {
 - @com.github.dreamroute.mybatis.pro.core.annotations.Column：实体属性与数据列的映射关系（可选，mybatis的mybatis.configuration.map-underscore-to-camel-case=true时会自动进行下划线转驼峰,默认是false）
 
 ## 特别说明
-**框架内部由于使用了`findBy`,`existBy`, `deleteBy`, `updateBy`, `countBy`这几个xxxBy开头的方法,在框架中属于是特殊方法，因此你的mapper普通查询方法不能使用这种关键字开头,会与框架冲突**
+**框架内部由于使用了`findBy`,`existBy`, `deleteBy`, `updateBy`, `countBy`这5个xxxBy开头的方法,在框架中属于是特殊方法，因此你的mapper普通查询方法不能使用这种关键字开头,会与框架冲突**
 
 
 ## 灵魂功能
 > 1、**Mapper接口的方法名根据特定的书写规则进行查询，用户无需编写sql语句**
 
-> 2、**方法名以findBy、countBy、existBy、deleteBy开头，属性首字母大写，多个属性使用And或者Or连接**
+> 2、**方法名以findBy、countBy、existBy、deleteBy、updateBy开头，属性首字母大写，多个属性使用And或者Or连接**
 
 > 3、**对于findByXxxIn和findByXxxNotIn这种传入的参数是List类型的，那么方法参数名也定义成list，否则可能会报错，比如findByNameIn(List<String> list>)，如果不清楚某些Mapper方法的参数应该如何命名，那么请参考下方【全部功能】举的例子，比如between查询的两个参数就应该使用(start, end)，而不能用其他的名字**
 
