@@ -100,7 +100,7 @@ public interface UserMapper extends Mapper<User, Long> {
 ```
 User findByNameAndPassword(String name, String password)
 ```
-我们希望name为`null`或者空字符串时候，name这个条件不参与查询，在接口尾部加上`Opt`即可
+我们希望name为`null`或者空字符串时候，name这个条件不参与查询，在Mapper方法尾部加上`Opt`即可
 ```
 User findByNameAndPasswordOpt(String name, String password)
 ```
