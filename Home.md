@@ -307,8 +307,3 @@ public class User {
 // 调用:User user = userMapper.selectById(Long id); // 自动将gender的值1或者2转换成Gender类型存入user
 
 ```
-
-## 本人其他MyBatis插件列表如下，均可与mybatis-pro完美兼容：
-- 【可选】[分页插件](https://github.com/Dreamroute/pager) 支持单表、多表关联查询
-- 【可选】[sql打印插件](https://github.com/Dreamroute/sqlprinter) 已经用实际参数替换了"?"占位符，可从控制台复制出来直接执行
-- 【可选】[乐观锁插件](https://github.com/Dreamroute/locker) 透明解决乐观锁问题
