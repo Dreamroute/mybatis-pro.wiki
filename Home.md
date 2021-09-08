@@ -232,16 +232,17 @@ select '全部列' from user where userName = #{userName}
 	- 通用Service内包含了删除方法，对于删除方法，我们有两种方式处理，一种是直接物理删除，一种是逻辑删除；
 	- 私认为逻辑删除可能要稳当一些，出了问题好排查一点；
 	- 于是对于框架的删除方法，我们做了两类，一类是物理删除，一类是逻辑删除，```delete()```为逻辑删除，```deleteDanger()```是物理删除
-	- 对于逻辑删除的处理，有2种方案，一种是记录有一个字段是状态字段，对于删除的记录进行update操作，修改状态字段，把状态改为“删除”状态，另一种是删除的时候进行物理删除，然后把此数据移动到其他地方进行存储，由于前者仅仅是修改状态，有时候会破坏唯一索引（数据一直存在），加之任何查询都得带上类似state != 1这种状态行为，而后者就不存在这个问题，所以这里使用后者
-	- 这里的做法是：将所有删除的数据都放在同一个表里面，于是需要在数据库创建一张备份表用于存放被删除的数据，表名默认是：backup_table，也可以在application.yml里面通过属性指定：mybatis.pro.backup-table=xxx，当然如果你不使用此方案的逻辑删除，也可以不创建此表，在业务系统中不调用```delete()```方法即可而调用```deleteDanger```即可；
+	- 对于逻辑删除的处理，有2种方案，一种是记录有一个字段是状态字段，对于删除的记录进行update操作，修改状态字段，把状态改为“删除”状态，另一种是删除的时候进行物理删除，然后把此数据移动到其他地方进行存储，由于前者仅仅是修改状态，有时候会破坏唯一索引（数据一直存在），加之任何查询都得带上类似`state != 1`这种状态行为，而后者就不存在这个问题
+	- 这里的做法是：将所有删除的数据都放在同一个表里面，于是需要在数据库创建一张备份表用于存放被删除的数据，表名默认是：`logical_delete`，也可以在application.yml里面通过属性指定：`mybatis.pro.logical-delete-table = xxx`，当然如果你不使用此方案的逻辑删除，系统里全是物理删除，也可以不创建此表，使用配置`mybatis.pro.enable-logical-delete`关闭逻辑删除即可；
         - 关于将整个库的删除数据都放在同一个表是否合适：微服务时代，每个库的表并不多，另外对于绝大多数据业务系统删除操作都不是很频繁的发生。所以基本上是合适的。
 - 逻辑删除（使用update代替delete方案）：
-  - 虽然上述方案更可取，但是部分业务系统对于删除很敏感，业务方由于误操作需要频繁的让开发人员恢复数据，这就导致了使用update方式更为合理。目前框架是兼容此方案的，使用`mybatis.pro.delete-use-update = true`开启此功能，默认就是该方案，使用`mybatis.pro.mark-column`来标记逻辑删除列的列名，使用`mybatis.pro.mark-delete`的值表示逻辑删除状态值，使用`mybatis.pro.mark-exist`的值表示正常数据（也就是未被删除数据），那么，对于基础方法`selectById`,`selectByIds`, `selectAll`和`findBy`开头的方法的sql结尾都会加上类似`xxx = 1`的条件。比如：
+  - 虽然上述方案更可取，但是部分业务系统对于删除很敏感，业务方由于误操作需要频繁的让开发人员恢复数据，这就导致了使用update方式更为合理。目前框架是兼容此方案的，使用`mybatis.pro.logical-delete-type=update`开启此功能，使用`mybatis.pro.logical-delete-column=xxx`（默认是字段是`status`）来标记逻辑删除列的列名，使用`mybatis.pro.logical-delete-in-activ = xxx`的值表示逻辑删除状态值（默认是`0`），使用`mybatis.pro.logical-delete-active=xx`的值表示正常数据（也就是未被删除数据，默认是`1`），那么，对于基础方法`selectById`,`selectByIds`, `selectAll`和`findBy`开头的方法的sql结尾都会加上类似`xxx = ${mybatis.pro.logical-delete-active}`的条件。比如：
 ```
-mybatis.pro.delete-use-update=true
-mybatis.pro.mark-column=state
-mybatis.pro.mark-delete=0
-mybatis.pro.mark-exist=1
+mybatis.pro.enable-logical-delete=true
+mybatis.pro.logical-delete-type=update
+mybatis.pro.logical-delete-column=status
+mybatis.pro.logical-delete-active=1
+mybatis.pro.logical-delete-in-active=0
 ```
 ```
 selectById` => `select * from xxx where id = #{id} AND state = 1
@@ -256,26 +257,15 @@ selectAll` => `select * from xxx where state = 1
 ## 额外功能
 - 1、对枚举类型的支持：在开发过程中，对于数据库的`字典`字段，一般我们在数据库使用`tinyint`这种类型，Java代码中一般使用枚举类型，我们希望将枚举类型的数字类型的值存入数据库，而不是枚举类型的名称，比如存在如下性别类型的枚举：
 ```
+@Getter
+@AllArgsConstructor
 public enum  Gender implements EnumMarker {
-    MALE("男", 1), FEMALE("女", 2);
 
-    private String desc;
-    private Integer value;
+    MALE(1, "男"), FEMALE(2, "女");
 
-    Gender(String desc, Integer value) {
-        this.desc = desc;
-        this.value = value;
-    }
+    private final Integer value;
+    private final String desc;
 
-    @Override
-    public Integer getValue() {
-        return this.value;
-    }
-
-    @Override
-    public String getDesc() {
-        return this.desc;
-    }
 }
 ```
 我们希望存入数据库的是`1`或者`2`，而不是`MALE`和`FEMALE`，而在我们进行查询的时候自动将数字类型转换成枚举类型，mybatis的typehandler刚好支持此功能，于是mybatis-pro内置枚举转换typehandler完成此功能，并且，我希望把此功能做得更加通用，业务代码都实现`EnumMarker`使用相同的规约，于是定义了`EnumMarker`接口和`EnumTypeHandler`转换器，枚举类型实现`EnumMarker`有2个作用：1、实现此接口的枚举将自动自动转型，不实现此接口则无法享受此待遇；2、接口的两个`get`方法分别是获取`value`和`desc`的值；如下实体就会自动进行转型：
