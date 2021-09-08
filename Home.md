@@ -5,7 +5,7 @@
 - 【可选】内置泛型Service，避免重复造轮子编写大量类似的Service方法代码
 - 【可选】内置两种方式逻辑删除，可放心大胆的在生产环境进行delete操作，不用担心误删数据
 - 【可选】[分页插件](https://github.com/Dreamroute/pager) 支持单表、多表关联查询、支持复杂的多表分页查询
-- 【可选】[sql打印插件](https://github.com/Dreamroute/sqlprinter) 已经用实际参数替换了"?"占位符，可以从日志文件拷贝出来直接执行
+- 【可选】[sql打印插件](https://github.com/Dreamroute/sqlprinter) 已经用实际参数替换了`?`占位符，可以从日志文件拷贝出来直接执行
 - 【可选】[乐观锁插件](https://github.com/Dreamroute/locker) 透明解决乐观锁问题
 
 ## 接入方法
