@@ -249,6 +249,8 @@ selectById` => `select * from xxx where id = #{id} AND state = 1
 selectAll` => `select * from xxx where state = 1
 ```
 
+* 如果开启了逻辑删除，但是依然想对某些数据做物理删除，【待开发此功能】
+
 ## Adaptor
 
 - 1、请求参数：系统中大量存在根据id和id数组来进行查询的请求，于是将id和id数组进行封装，放在`com.github.dreamroute.mybatis.pro.service.adaptor.id`包内；
