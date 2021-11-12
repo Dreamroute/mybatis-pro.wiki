@@ -111,7 +111,7 @@ select '全部列' from user where password = #{password}
 `Opt`结尾的mapper方法自动就将空参数给移除掉了
 
 ## 指定列名
-在进行`findBy`和内置的select方法查询时，如果不希望使用`select * `的方式，那么可以在定义mapper接口的时候最后一个参数定义成动态参数或者数组，参数名为：`cols`，在调用的时候传入列名即可，比如：
+在进行`findBy`和内置的select方法查询时，如果不希望使用`select '全部列' `的方式，那么可以在定义mapper接口的时候最后一个参数定义成动态参数或者数组，参数名为：`cols`，在调用的时候传入列名即可，比如：
 ```
 public interface UserMapper {
 
