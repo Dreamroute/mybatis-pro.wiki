@@ -127,7 +127,7 @@ User user = userMapper.findById(1L, "id", "name");
 mybatis有一个配置叫做：`map-underscore-to-camel-case`，表示下划线是否转驼峰，默认`false`，mybatis-pro也依赖此配置。
 对于`findBy countBy existBy deleteBy`开头的方法，后续的条件如果是驼峰，那么就根据上述的属性表示是否转换。比如方法：
 ```
-findByUserName(String name);
+findByUserName(String userName);
 ```
 如果`map-underscore-to-camel-case = true`，那么就会将驼峰`userName`转换成下划线`user_name`。这种最后sql类似这样：
 ```
