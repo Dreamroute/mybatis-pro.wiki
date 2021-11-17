@@ -18,6 +18,24 @@
     </dependency>
 ```
 
+## 目前支持的配置
+```
+# 是否开启内置枚举转换器，默认false
+mybatis.pro.enable-enum-type-handler = false
+# 是否开启逻辑删除，默认false
+mybatis.pro.enable-logical-delete = false
+# 逻辑删除开启时有效：逻辑删除类型，backup-备份方式；update-更新方式，默认backup
+mybatis.pro.logical-delete-type=backup
+# 逻辑删除开启时，并且删除类型是backup时有效：逻辑删除表名，默认logical_delete
+mybatis.pro.logical-delete-table=
+# 逻辑删除开启，删除类型是update时有效，状态列，默认status：
+mybatis.pro.logical-delete-column=xxx
+# 逻辑删除开启，删除类型是update时有效，表示未被删除，默认1
+mybatis.pro.logical-delete-active=
+# 逻辑删除开启，删除类型是update时有效，表示被删除，默认0
+mybatis.pro.logical-delete-in-active=
+```
+
 ## 内置方法
 1. 将你的Mapper接口继承```com.github.dreamroute.mybatis.pro.sdk.BaseMapper```接口
 2. 在启动类上使用@MapperScan注解指明你的Mapper接口路径
