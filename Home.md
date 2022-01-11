@@ -208,11 +208,13 @@ select '全部列' from user where userName = #{userName}
 	  ```
 	- 在数据库创逻辑删除备份表建表（可以不创建），关于逻辑删除见下方“逻辑删除说明”：
 	 ```
-	 CREATE TABLE `logical_delete`(
-		`id` bigint(20) not null auto_increment primary key,
-		`table_name` varchar(100) default null,
-		`data` varchar(2000) default null
-	);
+CREATE TABLE `logical_delete` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `table_name` varchar(100) NOT NULL,
+  `data` json NOT NULL,
+  `delete_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8;
 	 ```
 	- 于是你的UserService就具备了如下能力：
 	  ```
