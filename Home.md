@@ -208,7 +208,7 @@ select '全部列' from user where userName = #{userName}
 	  ```
 	- 在数据库创逻辑删除备份表建表（可以不创建），关于逻辑删除见下方“逻辑删除说明”：
 	 ```
-	 CREATE TABLE `backup_table`(
+	 CREATE TABLE `logical_delete`(
 		`id` bigint(20) not null auto_increment primary key,
 		`table_name` varchar(100) default null,
 		`data` varchar(2000) default null
