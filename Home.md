@@ -161,61 +161,69 @@ select '全部列' from user where userName = #{userName}
 > 如：findByNameLikeOrPasswordIsNotNullAndVersion(String name, String password, Long version)<br>
 > 效果：where name like '%#{name}%' or password is not null and version = #{version}<br>
 
-| 关键字                  | 示例                                                | 效果                                           |
-| :---------------------- | :-------------------------------------------------- | :--------------------------------------------- |
-| and                     | findByNameAndPassword(String name, String password) | where name = #{name} and #{password}           |
-| or                      | findByNameOrPassword(String name, String password)  | where name = #{name} or #{password}            |
-| count                   | countByName(String name)                            | select count(*) c from xx where name = #{name} |
-| exist                   | existByName(String name)                            | 查询结果大于等于1，那么返回true，否则返回false |
-| delete                  | deleteByName(String name)                           | delete from x where name = #{name}             |
-| Between                 | findByAgeBetween(Integer start, Integer end  )      | where age between #{start} and #{end}          |
-| LT（LessThan）          | findByAgeLT(Integer age)                            | where age < #{age}                             |
-| LTE（LessThanEqual）    | findByAgeLTE(Integer age)                           | where age <= #{age}                            |
-| GT（GreaterThan）       | findByAgeGT(Integer age)                            | where age > #{age}                             |
-| GTE（GreaterThanEqual） | findByAgeLTE(Integer age)                           | where age >= #{age}                            |
-| IsNull                  | findByNameIsNull                                    | where name is null                             |
-| IsNotNull               | findByNameIsNotNull                                 | where name is not null                         |
-| IsBlank                 | findByNameIsBlank                                   | where name is null or name = ''                |
-| IsNotBlank | findByNameIsNotBlank | where name is not null and name != ''
-| Like | findByNameAndPasswordLike(String name, String password)| where name = #{name} and password like '%#{password}%'|
-| NotLike| findByNameNotLike(String name)| where name not like '%#{name}%'|
-| StartWith| findByNameStartWith(String name)| where name like '#{name}%'|
-| EndWith| findByNameEndWith(String name)| where name like '%#{name}'|
-| Not| findByNameNot(String name)| where name <> #{name}|
-| In| findByNameIn(List&lt;String&gt; list)| where name in ('A', 'B', 'C')|
-| NotIn| findByNameNotIn(List&lt;String&gt; list)| where name not in ('A', 'B', 'C')|
-| OrderBy| findByNameOrderById(String name)| where name = #{name} order by id|
-| Desc| findByNameOrderByIdDesc(String name)| where name = #{name} order by id desc|
+| 关键字                  | 示例                                                    | 效果                                                   |
+| :---------------------- | :------------------------------------------------------ | :----------------------------------------------------- |
+| and                     | findByNameAndPassword(String name, String password)     | where name = #{name} and #{password}                   |
+| or                      | findByNameOrPassword(String name, String password)      | where name = #{name} or #{password}                    |
+| count                   | countByName(String name)                                | select count(*) c from xx where name = #{name}         |
+| exist                   | existByName(String name)                                | 查询结果大于等于1，那么返回true，否则返回false         |
+| delete                  | deleteByName(String name)                               | delete from x where name = #{name}                     |
+| Between                 | findByAgeBetween(Integer start, Integer end  )          | where age between #{start} and #{end}                  |
+| LT（LessThan）          | findByAgeLT(Integer age)                                | where age < #{age}                                     |
+| LTE（LessThanEqual）    | findByAgeLTE(Integer age)                               | where age <= #{age}                                    |
+| GT（GreaterThan）       | findByAgeGT(Integer age)                                | where age > #{age}                                     |
+| GTE（GreaterThanEqual） | findByAgeLTE(Integer age)                               | where age >= #{age}                                    |
+| IsNull                  | findByNameIsNull                                        | where name is null                                     |
+| IsNotNull               | findByNameIsNotNull                                     | where name is not null                                 |
+| IsBlank                 | findByNameIsBlank                                       | where name is null or name = ''                        |
+| IsNotBlank              | findByNameIsNotBlank                                    | where name is not null and name != ''                  |
+| Like                    | findByNameAndPasswordLike(String name, String password) | where name = #{name} and password like '%#{password}%' |
+| NotLike                 | findByNameNotLike(String name)                          | where name not like '%#{name}%'                        |
+| StartWith               | findByNameStartWith(String name)                        | where name like '#{name}%'                             |
+| EndWith                 | findByNameEndWith(String name)                          | where name like '%#{name}'                             |
+| Not                     | findByNameNot(String name)                              | where name <> #{name}                                  |
+| In                      | findByNameIn(List&lt;String&gt; list)                   | where name in ('A', 'B', 'C')                          |
+| NotIn                   | findByNameNotIn(List&lt;String&gt; list)                | where name not in ('A', 'B', 'C')                      |
+| OrderBy                 | findByNameOrderById(String name)                        | where name = #{name} order by id                       |
+| Desc                    | findByNameOrderByIdDesc(String name)                    | where name = #{name} order by id desc                  |
 
 # 最佳实践
     提供一些工作中总结出来的一些最佳实践，包括通用泛型Service，放在mybatis-pro-service模块里面
 
 ## 通用泛型Service
 - 由于我们业务系统大多数的service都需要具备基础的crud功能，所以此框架提供了泛型Service能力
+
 - 使用方法：
     - 你的Mapper接口继承`com.github.dreamroute.mybatis.pro.service.mapper.BaseMapper`接口,如下：
 	  ```
 	  public interface UserMapper extends BaseMapper<User, Long> {}
 	  ```
+	  
 	- 你的Service（比如```UserService```）继承```com.github.dreamroute.mybatis.pro.service.BaseService<T, ID>```，泛型参数分别是对应的实体类型和主键id类型，如下：
 	  ```
 	  public interface UserService extends BaseService<User, Long> {}
 	  ```
+	  
 	- 你的Service实现类（比如```UserServiceImpl```），需要继承```com.github.dreamroute.mybatis.pro.service.AbstractServiceImpl```，并且实现你你的```UserService```接口，如下：
 	  ```
 	  @Service
 	  public class UserServiceImpl extends AbstractServiceImpl<User, Long> implements UserService {}
 	  ```
-	- 在数据库创逻辑删除备份表建表（可以不创建），关于逻辑删除见下方“逻辑删除说明”：
-	 ```
-CREATE TABLE `logical_delete` (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT,
-  `table_name` varchar(100) NOT NULL,
-  `data` json NOT NULL,
-  `delete_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8;
-	 ```
+	  
+  - 在数据库创逻辑删除备份表建表（可以不创建），关于逻辑删除见下方“逻辑删除说明”：
+  
+    ```sql
+    CREATE TABLE `logical_delete` (
+      `id` bigint(20) NOT NULL AUTO_INCREMENT,
+	    `table_name` varchar(100) NOT NULL,
+	    `data` json NOT NULL,
+	    `delete_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	    PRIMARY KEY (`id`)
+	  ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8;
+	  ```
+	
+	  
+	
 	- 于是你的UserService就具备了如下能力：
 	  ```
 	    T insert(T entity);
@@ -248,6 +256,7 @@ CREATE TABLE `logical_delete` (
 		}
 	  
 	  ```
+	
 - 逻辑删除（备份方案）：
 	- 通用Service内包含了删除方法，对于删除方法，我们有两种方式处理，一种是直接物理删除，一种是逻辑删除；
 	- 私认为逻辑删除可能要稳当一些，出了问题好排查一点；
@@ -255,6 +264,7 @@ CREATE TABLE `logical_delete` (
 	- 对于逻辑删除的处理，有2种方案，一种是记录有一个字段是状态字段，对于删除的记录进行update操作，修改状态字段，把状态改为“删除”状态，另一种是删除的时候进行物理删除，然后把此数据移动到其他地方进行存储，由于前者仅仅是修改状态，有时候会破坏唯一索引（数据一直存在），加之任何查询都得带上类似`state != 1`这种状态行为，而后者就不存在这个问题
 	- 这里的做法是：将所有删除的数据都放在同一个表里面，于是需要在数据库创建一张备份表用于存放被删除的数据，表名默认是：`logical_delete`，也可以在application.yml里面通过属性指定：`mybatis.pro.logical-delete-table = xxx`，当然如果你不使用此方案的逻辑删除，系统里全是物理删除，也可以不创建此表，使用配置`mybatis.pro.enable-logical-delete`关闭逻辑删除即可；
         - 关于将整个库的删除数据都放在同一个表是否合适：微服务时代，每个库的表并不多，另外对于绝大多数据业务系统删除操作都不是很频繁的发生。所以基本上是合适的。
+  
 - 逻辑删除（使用update代替delete方案）：
   - 虽然上述方案更可取，但是部分业务系统对于删除很敏感，业务方由于误操作需要频繁的让开发人员恢复数据，这就导致了使用update方式更为合理。目前框架是兼容此方案的，使用`mybatis.pro.logical-delete-type=update`开启此功能，使用`mybatis.pro.logical-delete-column=xxx`（默认是字段是`status`）来标记逻辑删除列的列名，使用`mybatis.pro.logical-delete-in-activ = xxx`的值表示逻辑删除状态值（默认是`0`），使用`mybatis.pro.logical-delete-active=xx`的值表示正常数据（也就是未被删除数据，默认是`1`），那么，对于基础方法`selectById`,`selectByIds`, `selectAll`和`findBy`开头的方法的sql结尾都会加上类似`xxx = ${mybatis.pro.logical-delete-active}`的条件。比如：
 ```
