@@ -19,28 +19,37 @@
 ```
 
 ## 目前支持的配置
-```
+```properties
 # 是否开启内置枚举转换器，默认false
 mybatis.pro.enable-enum-type-handler = false
+
 # 是否开启逻辑删除，默认false
 mybatis.pro.enable-logical-delete = false
+
 # 逻辑删除开启时有效：逻辑删除类型，backup-备份方式；update-更新方式，默认backup
 mybatis.pro.logical-delete-type=backup
+
 # 逻辑删除开启时，并且删除类型是backup时有效：逻辑删除表名，默认logical_delete
 mybatis.pro.logical-delete-table=
+
 # 逻辑删除开启，删除类型是update时有效，状态列，默认status：
 mybatis.pro.logical-delete-column=xxx
+
 # 逻辑删除开启，删除类型是update时有效，表示未被删除，默认1
 mybatis.pro.logical-delete-active=
+
 # 逻辑删除开启，删除类型是update时有效，表示被删除，默认0
 mybatis.pro.logical-delete-in-active=
 ```
 
 ## 内置方法
-1. 将你的Mapper接口继承```com.github.dreamroute.mybatis.pro.sdk.BaseMapper```接口
+1. 将你的Mapper接口继承`BaseMapper`接口
+
 2. 在启动类上使用@MapperScan注解指明你的Mapper接口路径
-3. 此时你的接口就拥有了Mapper接口的所有通用方法，如下：
-4. 方法参数cols为可变参数,代表列名,指定select需要查询的哪些列,不传则代表查询全部列，所有的`findBy`方法也支持`String... cols`这种动态列方式，`cols`必须是方法的最后一个参数
+
+3. 此时你的接口就拥有了`BaseMapper`接口的所有通用方法，如下：
+
+   > 方法参数cols为可变参数,代表列名,指定select需要查询的哪些列,不传则代表查询全部列，所有的`findBy`方法也支持`String... cols`这种动态列方式，`cols`必须是方法的最后一个参数
 ```
     T selectById(ID id, String... clos);                       // 根据主键id查询单个对象
     List<T> selectByIds(List<ID> ids, String... clos);         // 根据主键id集合查询多个对象
@@ -78,13 +87,13 @@ public class User {
 
 ```
 ##### 说明：
-- @com.github.dreamroute.mybatis.pro.core.annotations.Table：属性必填，为表名
-- @com.github.dreamroute.mybatis.pro.core.annotations.Id：标记的字段表示主键（必填），默认为自增，可根据@Id的属性type属性修改主键策略
-- @com.github.dreamroute.mybatis.pro.core.annotations.Transient：（可选）表示在新增时此字段不持久化到数据库
-- @com.github.dreamroute.mybatis.pro.core.annotations.Column：实体属性与数据列的映射关系（可选，mybatis的mybatis.configuration.map-underscore-to-camel-case=true时会自动进行下划线转驼峰,默认是false）
+- `@Table`：（必填）数据库表名
+- `@Id`：（必填）主键，默认为自增，可根据@Id的属性type属性修改主键策略
+- `@Transient`：（可选）表示在新增时此字段不持久化到数据库
+- `@Column`：（可选）实体属性与数据列的映射关系（mybatis的mybatis.configuration.map-underscore-to-camel-case=true时会自动进行下划线转驼峰,默认是false）
 
 ## 特别说明
-**框架内部由于使用了`findBy`,`existBy`, `deleteBy`,  `countBy`这几个xxxBy开头的方法,在框架中属于是特殊方法，因此你的mapper普通查询方法不能使用这种关键字开头,会与框架冲突**
+**框架内部由于使用了`findBy`,`existBy`, `deleteBy`,  `countBy`这几个xxxBy开头的方法,在框架中属于是特殊方法，因此你的mapper普通查询方法不能使用这种关键字开头,会与框架冲突，你可以使用selectBy, getBy, queryBy等打头**
 
 
 ## 灵魂功能
@@ -122,14 +131,14 @@ User findByNameAndPassword(String name, String password)
 ```
 User findByNameAndPasswordOpt(String name, String password)
 ```
-此时的sql语句就成为了：
+此时name如果为`null`或者空字符串，那么sql语句就成为了：
 ```
 select '全部列' from user where password = #{password}
 ```
 `Opt`结尾的mapper方法自动就将空参数给移除掉了
 
 ## 指定列名
-在进行`findBy`和内置的select方法查询时，如果不希望使用`select '全部列' `的方式，那么可以在定义mapper接口的时候最后一个参数定义成动态参数或者数组，参数名为：`cols`，在调用的时候传入列名即可，比如：
+在进行`findBy`和内置基础的select方法查询时，如果不希望使用`select '全部列' `的方式，那么可以在定义mapper接口的时候最后一个参数定义成动态参数或者数组，参数名为：`cols`，在调用的时候传入列名即可，比如：
 ```
 public interface UserMapper {
 
@@ -157,35 +166,36 @@ select '全部列' from user where userName = #{userName}
 ```
 
 ## 全部功能
-> 一个方法可以有多个and或者or拼接多个条件,<br>
-> 如：findByNameLikeOrPasswordIsNotNullAndVersion(String name, String password, Long version)<br>
+> 一个方法可以有多个and或者or拼接多个条件，如：findByNameLikeOrPasswordIsNotNullAndVersion(String name, String password, Long version)<br>
 > 效果：where name like '%#{name}%' or password is not null and version = #{version}<br>
 
-| 关键字                  | 示例                                                    | 效果                                                   |
-| :---------------------- | :------------------------------------------------------ | :----------------------------------------------------- |
-| and                     | findByNameAndPassword(String name, String password)     | where name = #{name} and #{password}                   |
-| or                      | findByNameOrPassword(String name, String password)      | where name = #{name} or #{password}                    |
-| count                   | countByName(String name)                                | select count(*) c from xx where name = #{name}         |
-| exist                   | existByName(String name)                                | 查询结果大于等于1，那么返回true，否则返回false         |
-| delete                  | deleteByName(String name)                               | delete from x where name = #{name}                     |
-| Between                 | findByAgeBetween(Integer start, Integer end  )          | where age between #{start} and #{end}                  |
-| LT（LessThan）          | findByAgeLT(Integer age)                                | where age < #{age}                                     |
-| LTE（LessThanEqual）    | findByAgeLTE(Integer age)                               | where age <= #{age}                                    |
-| GT（GreaterThan）       | findByAgeGT(Integer age)                                | where age > #{age}                                     |
-| GTE（GreaterThanEqual） | findByAgeLTE(Integer age)                               | where age >= #{age}                                    |
-| IsNull                  | findByNameIsNull                                        | where name is null                                     |
-| IsNotNull               | findByNameIsNotNull                                     | where name is not null                                 |
-| IsBlank                 | findByNameIsBlank                                       | where name is null or name = ''                        |
-| IsNotBlank              | findByNameIsNotBlank                                    | where name is not null and name != ''                  |
-| Like                    | findByNameAndPasswordLike(String name, String password) | where name = #{name} and password like '%#{password}%' |
-| NotLike                 | findByNameNotLike(String name)                          | where name not like '%#{name}%'                        |
-| StartWith               | findByNameStartWith(String name)                        | where name like '#{name}%'                             |
-| EndWith                 | findByNameEndWith(String name)                          | where name like '%#{name}'                             |
-| Not                     | findByNameNot(String name)                              | where name <> #{name}                                  |
-| In                      | findByNameIn(List&lt;String&gt; list)                   | where name in ('A', 'B', 'C')                          |
-| NotIn                   | findByNameNotIn(List&lt;String&gt; list)                | where name not in ('A', 'B', 'C')                      |
-| OrderBy                 | findByNameOrderById(String name)                        | where name = #{name} order by id                       |
-| Desc                    | findByNameOrderByIdDesc(String name)                    | where name = #{name} order by id desc                  |
+> 事实上这种单个方法可以写得很复杂，但是这与设计此工具的初衷是背离的，如果比较复杂的单表查询，我还是推荐xml方式最为直观
+
+| 关键字                  | 示例                                                    | 效果                                                         |
+| :---------------------- | :------------------------------------------------------ | :----------------------------------------------------------- |
+| and                     | findByNameAndPassword(String name, String password)     | where name = #{name} and #{password}                         |
+| or                      | findByNameOrPassword(String name, String password)      | where name = #{name} or #{password}                          |
+| count                   | countByName(String name)                                | select count(*) c from xx where name = #{name}               |
+| exist                   | existByName(String name)                                | 查询结果大于等于1，那么返回true，否则返回false               |
+| delete                  | deleteByName(String name)                               | delete from x where name = #{name}                           |
+| Between                 | findByAgeBetween(Integer start, Integer end  )          | where age between #{start} and #{end}                        |
+| LT（LessThan）          | findByAgeLT(Integer age)                                | where age < #{age}                                           |
+| LTE（LessThanEqual）    | findByAgeLTE(Integer age)                               | where age <= #{age}                                          |
+| GT（GreaterThan）       | findByAgeGT(Integer age)                                | where age > #{age}                                           |
+| GTE（GreaterThanEqual） | findByAgeLTE(Integer age)                               | where age >= #{age}                                          |
+| IsNull                  | findByNameIsNull                                        | where name is null                                           |
+| IsNotNull               | findByNameIsNotNull                                     | where name is not null                                       |
+| IsBlank                 | findByNameIsBlank                                       | where name is null or name = ''                              |
+| IsNotBlank              | findByNameIsNotBlank                                    | where name is not null and name != ''                        |
+| Like                    | findByNameAndPasswordLike(String name, String password) | where name = #{name} and password like CONCAT('%',#{password},'%') |
+| NotLike                 | findByNameNotLike(String name)                          | where name not like CONCAT('%',#{name},'%')                  |
+| StartWith               | findByNameStartWith(String name)                        | where name like CONCAT(#{name},'%')                          |
+| EndWith                 | findByNameEndWith(String name)                          | where name like CONCAT('%',#{name})                          |
+| Not                     | findByNameNot(String name)                              | where name <> #{name}                                        |
+| In                      | findByNameIn(List&lt;String&gt; list)                   | where name in ('A', 'B', 'C')                                |
+| NotIn                   | findByNameNotIn(List&lt;String&gt; list)                | where name not in ('A', 'B', 'C')                            |
+| OrderBy                 | findByNameOrderById(String name)                        | where name = #{name} order by id                             |
+| Desc                    | findByNameOrderByIdDesc(String name)                    | where name = #{name} order by id desc                        |
 
 # 最佳实践
     提供一些工作中总结出来的一些最佳实践，包括通用泛型Service，放在mybatis-pro-service模块里面
@@ -194,17 +204,17 @@ select '全部列' from user where userName = #{userName}
 - 由于我们业务系统大多数的service都需要具备基础的crud功能，所以此框架提供了泛型Service能力
 
 - 使用方法：
-    - 你的Mapper接口继承`com.github.dreamroute.mybatis.pro.service.mapper.BaseMapper`接口,如下：
+    - 你的Mapper接口继承`BaseMapper`接口,如下：
 	  ```
 	  public interface UserMapper extends BaseMapper<User, Long> {}
 	  ```
 	  
-	- 你的Service（比如```UserService```）继承```com.github.dreamroute.mybatis.pro.service.BaseService<T, ID>```，泛型参数分别是对应的实体类型和主键id类型，如下：
+	- 你的Service（比如```UserService```）继承`BaseService<T, ID>`，泛型参数分别是对应的实体类型和主键id类型，如下：
 	  ```
 	  public interface UserService extends BaseService<User, Long> {}
 	  ```
 	  
-	- 你的Service实现类（比如```UserServiceImpl```），需要继承```com.github.dreamroute.mybatis.pro.service.AbstractServiceImpl```，并且实现你你的```UserService```接口，如下：
+	- 你的Service实现类（比如```UserServiceImpl```），需要继承`AbstractServiceImpl`，并且实现你你的```UserService```接口，如下：
 	  ```
 	  @Service
 	  public class UserServiceImpl extends AbstractServiceImpl<User, Long> implements UserService {}
@@ -224,21 +234,19 @@ select '全部列' from user where userName = #{userName}
 	
 	  
 	
-	- 于是你的UserService就具备了如下能力：
+	- 于是你的UserService就具备了如下能力（参数String... cols与BaseMapper作用相同）：
 	  ```
-	    T insert(T entity);
+	  T insert(T entity);
 		T insertExcludeNull(T entity);
 		List<T> insertList(List<T> entityList);
 		int delete(ID id);
-		int deleteDanger(ID id);
 		int delete(List<ID> ids);
-		int deleteDanger(List<ID> ids);
 		int update(T entity);
 		int updateExcludeNull(T entity);
-		T select(ID id);
-		List<T> select(List<ID> ids);
-		List<T> selectAll();
-	  ```
+		T selectById(ID id, String... cols);
+		List<T> selectByIds(List<ID> ids, String... cols);
+		List<T> selectAll(String... cols);
+		```
 	- 接下来你就可以在你的Controller使用UserService了，如：
 	  ```
 	  @RestController
@@ -283,12 +291,12 @@ selectAll` => `select * from xxx where state = 1
 
 ## Adaptor
 
-- 1、请求参数：系统中大量存在根据id和id数组来进行查询的请求，于是将id和id数组进行封装，放在`com.github.dreamroute.mybatis.pro.service.adaptor.id`包内；
-- 2、javax中的参数校验不是很全面，将一些参数校验放在`com.github.dreamroute.mybatis.pro.service.adaptor.validator`包中；
+- 1、请求参数：系统中大量存在根据id和id数组来进行查询的请求，于是将id和id数组进行封装，放在`id`包内；
+- 2、javax中的参数校验不是很全面，将一些参数校验放在`validator`包中；
 
 ## 额外功能
 - 1、对枚举类型的支持：在开发过程中，对于数据库的`字典`字段，一般我们在数据库使用`tinyint`这种类型，Java代码中一般使用枚举类型，我们希望将枚举类型的数字类型的值存入数据库，而不是枚举类型的名称，比如存在如下性别类型的枚举：
-```
+```java
 @Getter
 @AllArgsConstructor
 public enum  Gender implements EnumMarker {
@@ -302,7 +310,7 @@ public enum  Gender implements EnumMarker {
 ```
 我们希望存入数据库的是`1`或者`2`，而不是`MALE`和`FEMALE`，而在我们进行查询的时候自动将数字类型转换成枚举类型，mybatis的typehandler刚好支持此功能，于是mybatis-pro内置枚举转换typehandler完成此功能，并且，我希望把此功能做得更加通用，业务代码都实现`EnumMarker`使用相同的规约，于是定义了`EnumMarker`接口和`EnumTypeHandler`转换器，枚举类型实现`EnumMarker`有2个作用：1、实现此接口的枚举将自动自动转型，不实现此接口则无法享受此待遇；2、接口的两个`get`方法分别是获取`value`和`desc`的值；如下实体就会自动进行转型：
 
-```
+```java
 @Getter
 @AllArgsConstructor
 public enum  Gender implements EnumMarker {
@@ -315,7 +323,7 @@ public enum  Gender implements EnumMarker {
 }
 ```
 
-```
+```java
 @Data
 @Table("user")
 public class User {
