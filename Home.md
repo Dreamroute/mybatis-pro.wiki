@@ -10,7 +10,7 @@
 
 ## 接入方法
 ##### Spring Boot
-```
+```xml
     <dependency>
         <groupId>com.github.dreamroute</groupId>
         <artifactId>mybatis-pro-boot-starter</artifactId>
@@ -50,7 +50,7 @@ mybatis.pro.logical-delete-in-active=
 3. 此时你的接口就拥有了`BaseMapper`接口的所有通用方法，如下：
 
    > 方法参数cols为可变参数,代表列名,指定select需要查询的哪些列,不传则代表查询全部列，所有的`findBy`方法也支持`String... cols`这种动态列方式，`cols`必须是方法的最后一个参数
-```
+```java
     T selectById(ID id, String... clos);                       // 根据主键id查询单个对象
     List<T> selectByIds(List<ID> ids, String... clos);         // 根据主键id集合查询多个对象
     List<T> selectAll(String... clos);                         // 查询全部
@@ -67,7 +67,7 @@ mybatis.pro.logical-delete-in-active=
 ```
 
 ## 实体对象注解
-```
+```java
 @Data
 @Table("smart_user")
 public class User {
@@ -104,7 +104,7 @@ public class User {
 > 3、**对于findByXxxIn和findByXxxNotIn这种传入的参数是List类型的，那么方法参数名也定义成list，否则可能会报错，比如findByNameIn(List&lt;String&gt; list)，如果不清楚某些Mapper方法的参数应该如何命名，那么请参考下方【全部功能】举的例子，比如between查询的两个参数就应该使用(start, end)，而不能用其他的名字**
 
 比如：
-```
+```java
 public interface UserMapper extends Mapper<User, Long> {
 
     // select '全部列' from xx where name = #{name} and password = #{password}
@@ -139,7 +139,7 @@ select '全部列' from user where password = #{password}
 
 ## 指定列名
 在进行`findBy`和内置基础的select方法查询时，如果不希望使用`select '全部列' `的方式，那么可以在定义mapper接口的时候最后一个参数定义成动态参数或者数组，参数名为：`cols`，在调用的时候传入列名即可，比如：
-```
+```java
 public interface UserMapper {
 
 	User findById(Long id, String... cols);
@@ -205,17 +205,17 @@ select '全部列' from user where userName = #{userName}
 
 - 使用方法：
     - 你的Mapper接口继承`BaseMapper`接口,如下：
-	  ```
+	  ```java
 	  public interface UserMapper extends BaseMapper<User, Long> {}
 	  ```
 	  
 	- 你的Service（比如```UserService```）继承`BaseService<T, ID>`，泛型参数分别是对应的实体类型和主键id类型，如下：
-	  ```
+	  ```java
 	  public interface UserService extends BaseService<User, Long> {}
 	  ```
 	  
 	- 你的Service实现类（比如```UserServiceImpl```），需要继承`AbstractServiceImpl`，并且实现你你的```UserService```接口，如下：
-	  ```
+	  ```java
 	  @Service
 	  public class UserServiceImpl extends AbstractServiceImpl<User, Long> implements UserService {}
 	  ```
@@ -235,7 +235,7 @@ select '全部列' from user where userName = #{userName}
 	  
 	
 	- 于是你的UserService就具备了如下能力（参数String... cols与BaseMapper作用相同）：
-	  ```
+	  ```java
 	  T insert(T entity);
 		T insertExcludeNull(T entity);
 		List<T> insertList(List<T> entityList);
@@ -248,7 +248,7 @@ select '全部列' from user where userName = #{userName}
 		List<T> selectAll(String... cols);
 		```
 	- 接下来你就可以在你的Controller使用UserService了，如：
-	  ```
+	  ```java
 	  @RestController
 	  @RequestMapping("/user")
 	  public class UserController {
@@ -275,14 +275,14 @@ select '全部列' from user where userName = #{userName}
   
 - 逻辑删除（使用update代替delete方案）：
   - 虽然上述方案更可取，但是部分业务系统对于删除很敏感，业务方由于误操作需要频繁的让开发人员恢复数据，这就导致了使用update方式更为合理。目前框架是兼容此方案的，使用`mybatis.pro.logical-delete-type=update`开启此功能，使用`mybatis.pro.logical-delete-column=xxx`（默认是字段是`status`）来标记逻辑删除列的列名，使用`mybatis.pro.logical-delete-in-activ = xxx`的值表示逻辑删除状态值（默认是`0`），使用`mybatis.pro.logical-delete-active=xx`的值表示正常数据（也就是未被删除数据，默认是`1`），那么，对于基础方法`selectById`,`selectByIds`, `selectAll`和`findBy`开头的方法的sql结尾都会加上类似`xxx = ${mybatis.pro.logical-delete-active}`的条件。比如：
-```
+```properties
 mybatis.pro.enable-logical-delete=true
 mybatis.pro.logical-delete-type=update
 mybatis.pro.logical-delete-column=status
 mybatis.pro.logical-delete-active=1
 mybatis.pro.logical-delete-in-active=0
 ```
-```
+```properties
 selectById` => `select * from xxx where id = #{id} AND state = 1
 selectAll` => `select * from xxx where state = 1
 ```
