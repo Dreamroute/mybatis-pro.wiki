@@ -110,7 +110,7 @@ mybatis.pro.logical-delete-in-active=
 
 
 
-```
+```java
     T selectById(ID id, String... clos);                       // 根据主键id查询单个对象
     List<T> selectByIds(List<ID> ids, String... clos);         // 根据主键id集合查询多个对象
     List<T> selectAll(String... clos);                         // 查询全部
