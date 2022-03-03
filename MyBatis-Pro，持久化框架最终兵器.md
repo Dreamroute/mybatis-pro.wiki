@@ -12,18 +12,16 @@
 - 拒绝重复造轮子
 - 钢铁直男的终极选择
 
-
-
 ## 快速接入
 
 ##### Spring Boot，引入依赖，即可完成接入，查看[最新版本](https://search.maven.org/artifact/com.github.dreamroute/mybatis-pro-boot-starter)
 
-```
-    <dependency>
-        <groupId>com.github.dreamroute</groupId>
-        <artifactId>mybatis-pro-boot-starter</artifactId>
-        <version>最新版本</version>
-    </dependency>
+```xml
+<dependency>
+    <groupId>com.github.dreamroute</groupId>
+    <artifactId>mybatis-pro-boot-starter</artifactId>
+    <version>最新版本</version>
+</dependency>
 ```
 
 ## 开始使用
