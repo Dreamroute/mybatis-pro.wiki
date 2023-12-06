@@ -55,8 +55,8 @@ public interface UserMapper extends BaseMapper<User, Long> {
     // 将自动生成SQL: select 'cols参数指定的列' from xx where name = #{name} and password like '%#{password}%'
     List<User> findByNameAndPasswordLike(String name, String password, String... cols);
 
-    // 将自动生成SQL: delete from xx where name = #{name} and version = #{version}
-    int deleteByNameAndVersion(String name, Long version);
+    // 将自动生成SQL: delete from xx where name = #{name} and version = #{version} limit #{limit}
+    int deleteByNameAndVersionLimit(String name, Long version, Integer limit);
 
 }
 ```
@@ -184,6 +184,9 @@ public class User {
    }
    
    ```
+
+## Limit问题
+有时候需要限制返回条数，那么可以在方法末尾加上`Limit`，并且最后一个参数使用(Integer limit)即可，那么在sql最末尾会拼接上`limit #{limit}`
 
 ## 参数为空问题
 
